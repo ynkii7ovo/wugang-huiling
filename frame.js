@@ -190,4 +190,12 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.form)retur
 window.addEventListener('popstate',()=>{closePanel();hintStage=0;render()});
 window.addEventListener('hashchange',()=>{closePanel();render()});
 document.addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()==='n'){e.preventDefault();if(panel.open)closePanel();else notes()}});
-render();
+// A returning browser may still have the previous HTML while its scripts have refreshed.
+if(!document.getElementById('plain-address')&&!window.PACKED_MEDIA){
+ const fresh=new URL(location.href);fresh.searchParams.set('entry','notice');
+ if(fresh.href!==location.href)location.replace(fresh.href);
+ else{
+  const retry=document.createElement('a');fresh.searchParams.set('refresh',String(Date.now()));
+  retry.href=fresh.href;retry.textContent='重新打开《试机照》';retry.className='primary';app.replaceChildren(retry);
+ }
+}else render();
