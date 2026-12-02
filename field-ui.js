@@ -174,12 +174,16 @@ function atlasBody(n) {
     done = fs.filter((f) => fieldState(f.id).passed === 3).length,
     cross = crossState(n),
     canCross = n <= state.stage;
+  const guide=deskDirection();
+  const direction = guide.n===n?'<div class="desk-next"><b>接着查 · '+escapeHTML(guide.title)+'</b>'+
+    button('deskGuide',null,'line-btn',escapeHTML(guide.go)+'　→')+'</div>':'';
   return (
     '<p class="lede">' +
     acts[n].note +
     '</p>' +
-    webCaseLink(n) +
-    benchShelf(n) +
+    direction +
+    '<details class="atlas-all"><summary>查看本幕的原物、现场和网上来源</summary>'+
+    webCaseLink(n) + benchShelf(n) + '</details>' +
     '<details class="extra-field"><summary>港区走访与旁证卷　·　自由调查</summary>' +
     mapStrip(n) +
     '<div class="sheet-meta"><span>档案、证人和当地核验可按兴趣查阅。</span><span>' +

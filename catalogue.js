@@ -57,7 +57,17 @@ function followGameAddress() {
     try { route = decodeURIComponent(location.hash.slice(6)); } catch { return; }
     if (safeNetRoute(route)) {
       if (fieldNotebook.open) closeNotebook(true);
-      openHarbourBrowser(Math.min(state.stage,3), false, route);
+      const entry=history.state?.tidemarkWeb;
+      if(entry && state.web.tabs[entry.tab]?.past[entry.pos]===route){
+        if(current()?.type==='web')rememberWebScroll();
+        state.web.active=entry.tab;
+        state.web.tabs[entry.tab].pos=entry.pos;
+        if(current()?.type!=='web')openModal({type:'web',n:Math.min(state.stage,3)},!!current());
+        else {netMessage='';refreshNet();}
+        persist();
+        return;
+      }
+      openHarbourBrowser(Math.min(state.stage,3), false, route, null);
     }
     return;
   }

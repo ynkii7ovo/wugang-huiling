@@ -43,7 +43,12 @@ function safeNetRoute(r) {
   if (typeof r !== 'string' || r.length>220) return false;
   if (NET_INDEX.has(r) || Object.hasOwn(NET_SITES,r) || ['home','clips'].includes(r)) return true;
   if (/^case:[0-3]$/.test(r)) return true;
+  if(r.startsWith('issue:'))return WEB_PRESS.some(a=>a.issue&&a.date===r.slice(6));
   if (r.startsWith('search:')) return !!r.slice(7).trim();
+  if (r.startsWith('find:')) {
+    const [,site,...terms]=r.split(':');
+    return Object.hasOwn(NET_SITES,site) && !!terms.join(':').trim();
+  }
   if (r.startsWith('section:')) {
     const [,site,...tail]=r.split(':');
     return NET_ARTICLES.some(a=>a.id.startsWith(site+'/') && a.section===tail.join(':') && !a.unindexed);
@@ -81,19 +86,23 @@ function netTitle(route) {
   if(Object.hasOwn(NET_SITES,route))return NET_SITES[route].name;
   if(route.startsWith('section:'))return route.split(':').slice(2).join(':');
   if(route.startsWith('search:'))return route.slice(7)+' · 检索';
+  if(route.startsWith('find:'))return route.split(':').slice(2).join(':')+' · 站内搜索';
   if(route.startsWith('case:'))return NET_CASES[Number(route.slice(5))].title;
+  if(route.startsWith('issue:'))return '芦岬晚报 · '+route.slice(6);
   return route==='clips'?'网页夹':'港区检索';
 }
 function netAddress(route) {
   if(route==='home')return 'https://'+NET_SEARCH+'/';
+  if(route.startsWith('issue:'))return 'https://'+NET_SITES.paper.host+'/?date='+route.slice(6);
   if(route==='clips'||route.startsWith('case:'))return 'archive://'+(route==='clips'?'clips':'leads/'+(Number(route.slice(5))+1));
   if(route.startsWith('search:'))return 'https://'+NET_SEARCH+'/?q='+encodeURIComponent(route.slice(7));
+  if(route.startsWith('find:')){const [,site,...q]=route.split(':');return 'https://'+NET_SITES[site].host+'/?q='+encodeURIComponent(q.join(':'));}
   if(route.startsWith('section:')){
     const [,site,...section]=route.split(':');
     return 'https://'+NET_SITES[site].host+'/?section='+encodeURIComponent(section.join(':'));
   }
   const [site,slug]=route.split('/');
-  return 'https://'+NET_SITES[site].host+'/'+(slug||'');
+  return 'https://'+NET_SITES[site].host+'/'+(slug?articlePath(NET_INDEX.get(route)):'');
 }
 function parseNetAddress(text) {
   const input=text.trim();
@@ -110,8 +119,14 @@ function parseNetAddress(text) {
   }
   const site=Object.keys(NET_SITES).find(s=>NET_SITES[s].host===url.hostname);
   if(!site)return {error:'港区网络没有收录这个站点，可直接输入关键词检索。'};
+  if(site==='paper'&&url.searchParams.has('date')){
+    const issue='issue:'+url.searchParams.get('date');
+    return safeNetRoute(issue)?{route:issue}:{error:'这一期没有收录。可从数字报的刊期目录查询。'};
+  }
+  if(url.searchParams.get('q')?.trim())return {route:'find:'+site+':'+url.searchParams.get('q').trim().slice(0,150)};
   const slug=url.pathname.replace(/^\/+|\/+$/g,'');
-  const r=url.searchParams.get('section')?'section:'+site+':'+url.searchParams.get('section'):slug?site+'/'+slug:site;
+  const article=slug?NET_ARTICLES.find(a=>a.id.startsWith(site+'/')&&articlePath(a)===slug):null;
+  const r=url.searchParams.get('section')?'section:'+site+':'+url.searchParams.get('section'):slug?(article?.id||site+'/'+slug):site;
   return safeNetRoute(r)?{route:r}:{error:'该站没有这个页面。可回站点首页或检索题名。'};
 }
 function netLink(route,label,cls='') {
@@ -124,7 +139,12 @@ function rememberWebScroll() {
   const vp=byId('netViewport');
   if(vp)netTab().scroll[netTab().pos]=vp.scrollTop;
 }
-function visitWebRoute(r, newTab=false) {
+function syncBrowserAddress(mode='pushState') {
+  const tab=state.web.active,pos=netTab().pos,route=netRoute(),hash='#/web/'+encodeURIComponent(route);
+  if(location.hash===hash)mode='replaceState';
+  writeGameAddress(hash,mode,{tidemarkWeb:{tab,pos,route}});
+}
+function visitWebRoute(r, newTab=false, address='pushState') {
   if(!safeNetRoute(r))return;
   if(r.startsWith('case:')&&Number(r.slice(5))>state.stage){netNotice('下一幕的调查便笺尚未打开。');return;}
   rememberWebScroll();
@@ -142,7 +162,9 @@ function visitWebRoute(r, newTab=false) {
   }
   t.authorOnly=false;
   if(NET_INDEX.has(r)&&!state.web.visits.includes(r))state.web.visits.push(r);
+  if(address)syncBrowserAddress(address);
   netMessage='';persist();refreshNet();
+  byId('netViewport')?.focus({preventScroll:true});
 }
 function netNotice(message) {
   netMessage=message;
@@ -154,34 +176,20 @@ function webCaseLink(n) {
     (webDone(n)?'本幕网页来源已归卷':'查阅港区网站，核对这一幕的网上来源。')+'</small></span>'+
     button('webLead',n,'line-btn',webDone(n)?'回看来源':'打开浏览器')+'</div>';
 }
-function openHarbourBrowser(n=Math.min(state.stage,3), lead=false, route=null) {
+function openHarbourBrowser(n=Math.min(state.stage,3), lead=false, route=null, address='pushState') {
   n=Math.max(0,Math.min(n,state.stage,3));
   if(current()?.type!=='web')openModal({type:'web',n},!!current());
-  if(lead||route)visitWebRoute(route||'case:'+n);
+  if(lead||route)visitWebRoute(route||'case:'+n,false,address);
+  else if(address)syncBrowserAddress(address);
 }
 function webContextName() {
   const r=netRoute(), article=NET_INDEX.get(r);
   return article?NET_SITES[r.split('/')[0]].name+' · '+article.title:netTitle(r);
 }
 function browserPage(e) {
-  return shell('港区浏览器','网上查证',
-    '<div id="netShell"><div id="netChrome"></div><div id="netViewport" tabindex="-1"></div></div>', '港区浏览器');
+  return '<section id="netShell"><h2 id="dialogTitle" class="sr-only" tabindex="-1">港区浏览器</h2><div id="netChrome"></div><div id="netViewport" tabindex="-1"></div></section>';
 }
-function netChromeHTML() {
-  const w=state.web,t=netTab(),route=netRoute(),clipped=w.clips.includes(route);
-  const tabs=w.tabs.map((v,i)=>'<div class="net-tab'+(i===w.active?' selected':'')+'">'+
-    netButton('tab',i,escapeHTML(netTitle(v.past[v.pos])),'aria-pressed="'+(i===w.active)+'" aria-label="切换标签：'+escapeHTML(netTitle(v.past[v.pos]))+'"')+
-    (w.tabs.length>1?netButton('closeTab',i,'×','aria-label="关闭此标签页"'):'')+'</div>').join('');
-  return '<div class="net-tabrow"><div class="net-tabstrip" aria-label="浏览器标签">'+tabs+'</div>'+
-    netButton('newTab','','＋','aria-label="新建标签页" '+(w.tabs.length>=6?'disabled':''))+'</div>'+
-    '<div class="net-location">'+netButton('back','','‹','aria-label="浏览器后退" '+(!t.pos?'disabled':''))+
-    netButton('forward','','›','aria-label="浏览器前进" '+(t.pos>=t.past.length-1?'disabled':''))+
-    '<form id="netAddressForm"><input id="netAddress" aria-label="输入港区网址或搜索词" enterkeyhint="go" autocomplete="off" spellcheck="false" value="'+escapeHTML(netAddress(route))+'"><button type="submit">前往</button></form></div>'+
-    '<div class="net-tools">'+netLink('home','检索首页')+netLink('case:'+currentWebAct(),'调查便笺')+
-    netLink('clips','网页夹'+(w.clips.length?' · '+w.clips.length:''))+
-    (NET_INDEX.has(route)?netButton('clip','',clipped?'已夹存':'夹存本页','aria-pressed="'+clipped+'"'):'')+'</div>'+
-    '<div id="netNotice" role="status" '+(netMessage?'':'hidden')+'>'+escapeHTML(netMessage)+'</div>';
-}
+
 function refreshNet(keep=false) {
   const chrome=byId('netChrome'),vp=byId('netViewport');
   if(!chrome||!vp||current()?.type!=='web')return;
@@ -190,27 +198,25 @@ function refreshNet(keep=false) {
   const r=netRoute();
   vp.innerHTML=netContent(r);
   vp.scrollTop=top;
+  byId('dialogTitle').textContent=netTitle(r)+' · 港区浏览器';
+  drawIcons(chrome);drawIcons(vp);
+  refreshMixer();
   const selected=chrome.querySelector('.net-tab.selected'), strip=chrome.querySelector('.net-tabstrip');
   if(selected&&strip) {
     if(selected.offsetLeft<strip.scrollLeft)strip.scrollLeft=selected.offsetLeft;
     else if(selected.offsetLeft+selected.offsetWidth>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=selected.offsetLeft+selected.offsetWidth-strip.clientWidth;
   }
 }
-function netHome() {
-  const sites=Object.entries(NET_SITES).map(([k,s])=>'<li>'+netLink(k,s.name,'net-bookmark '+k)+'<small>'+s.sub+'</small></li>').join('');
-  return '<main class="net-home"><h1>港区检索</h1><p>芦岬港地方网页索引</p>'+netSearchForm('')+
-    '<h2>常用站点</h2><ul class="net-bookmarks">'+sites+'</ul><div class="net-home-lead"><b>本幕待查</b>'+
-    netLink('case:'+currentWebAct(),NET_CASES[currentWebAct()].title)+'</div></main>';
-}
+
 function netSearchForm(q) {
   return '<form id="netSearchForm" class="net-search-form"><input id="netQuery" aria-label="检索港区网页" placeholder="输入题名、关键词或旧称" enterkeyhint="search" type="search" value="'+escapeHTML(q)+'"><button type="submit">搜索</button></form>';
 }
 function pageText(a) {
   return [a.title,a.summary,a.by,a.section,...a.blocks.map(b=>[b.text,b.by,...(b.rows||[]).flat()].filter(Boolean).join(' '))].join(' ');
 }
-function netSearch(q) {
+function netSearch(q,site='') {
   const terms=q.toLocaleLowerCase().split(/\s+/u).filter(Boolean);
-  const rows=NET_ARTICLES.filter(a=>!a.unindexed).map(a=>{
+  const rows=NET_ARTICLES.filter(a=>!a.unindexed&&(!site||a.id.startsWith(site+'/'))).map(a=>{
     const body=pageText(a).toLocaleLowerCase(), text=(a.title+' '+a.summary).toLocaleLowerCase();
     let score=0;
     for(const word of terms) {
@@ -220,38 +226,11 @@ function netSearch(q) {
     }
     return {a,score};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
-  return '<main class="net-results"><header>'+netLink('home','港区检索')+netSearchForm(q)+'</header><p class="net-meta">检得 '+rows.length+' 页</p>'+
+  return (site?'<div class="net-website net-'+site+'">'+siteHeader(site,'',q):'')+'<main class="net-results">'+(site?'':'<header>'+netLink('home','港区检索')+netSearchForm(q)+'</header>')+'<p class="net-meta">'+(site?'本站':'港区')+'搜索「'+escapeHTML(q)+'」 · '+rows.length+' 条结果</p>'+
     rows.map(({a})=>'<article><small>'+escapeHTML(NET_SITES[a.id.split('/')[0]].name)+' · '+escapeHTML(netAddress(a.id))+'</small><h2>'+netLink(a.id,a.title)+'</h2><p>'+escapeHTML(a.summary)+'</p></article>').join('')+
-    (!rows.length?'<p>没有相符的网页。可以换用较短的词，或去站点目录翻阅。</p>':'')+'</main>';
+    (!rows.length?'<p>没有找到相符的网页，可以换个短一点的词。</p>':'')+'</main>'+(site?siteFoot(site)+'</div>':'');
 }
-function siteHeader(site,section) {
-  const s=NET_SITES[site], sections=[...new Set(NET_ARTICLES.filter(a=>a.id.startsWith(site+'/')&&!a.unindexed).map(a=>a.section))];
-  return '<header class="net-sitehead"><span>'+s.sub+'</span>'+netLink(site,s.name,'net-wordmark')+
-    (site==='post'?netLink('post/status','邮件查件','net-service-link'):'')+'</header><nav class="net-site-nav" aria-label="'+s.name+'栏目">'+
-    netLink(site,'首页',section?'':'selected')+sections.map(k=>netLink('section:'+site+':'+k,k,k===section?'selected':'')).join('')+'</nav>';
-}
-function articleList(site,items) {
-  return '<div class="net-list">'+items.map(a=>{
-    const replies=a.blocks.filter(b=>b.t==='reply').length;
-    return '<article>'+ (site==='forum'?'<span class="net-thread-count">'+replies+'<small>回复</small></span>':'')+
-      '<div><small>'+escapeHTML(a.section)+'　'+escapeHTML(a.date)+'</small><h3>'+netLink(a.id,a.title)+'</h3><p>'+escapeHTML(a.summary)+'</p></div></article>';
-  }).join('')+'</div>';
-}
-function netSiteHome(site,section='') {
-  const s=NET_SITES[site];
-  const rows=NET_ARTICLES.filter(a=>a.id.startsWith(site+'/')&&!a.unindexed&&(!section||a.section===section));
-  const p=rows[0];
-  let feature='';
-  if(!section&&p) {
-    if(site==='office')feature='<section class="net-office-index"><h2>资料查阅</h2><p>按原件著录、器材登记和交存手续检索。</p>'+netLink('office/cabinet','查阅柜卡')+netLink('office/list-transfer','移交存根')+'</section>';
-    else if(site==='post')feature='<div class="net-post-feature">'+netPhoto(s.image,s.caption)+'<div><h2>查寄存回联</h2><p>备好移交存根上的查件号。</p>'+netLink('post/status','进入查件窗口')+'</div></div>';
-    else if(site==='paper')feature='<div class="net-cover">'+netPhoto(s.image,s.caption)+'<div><small>'+escapeHTML(p.section)+'</small><h2>'+netLink(p.id,p.title)+'</h2><p>'+escapeHTML(p.summary)+'</p></div></div>';
-    else feature='<div class="net-forum-banner">'+netPhoto(s.image,s.caption)+'<div><h2>街坊留言板</h2><p>看旧帖，也翻翻楼里的原话。</p></div></div>';
-  }
-  return '<div class="net-website net-'+site+'">'+siteHeader(site,section)+'<main class="net-sitebody">'+feature+
-    '<h2 class="net-section-title">'+escapeHTML(section||({paper:'本库篇目',forum:'主题列表',office:'公开目录',post:'服务公告'})[site])+'</h2>'+
-    articleList(site,rows)+'</main><footer>'+s.name+' · '+s.sub+'</footer></div>';
-}
+
 function netPhoto(file,caption) {
   return '<figure><img loading="lazy" src="'+media(file)+'" alt="'+escapeHTML(caption)+'"><figcaption>'+escapeHTML(caption)+'</figcaption></figure>';
 }
@@ -263,12 +242,7 @@ function renderNetBlock(b,a,replyNo) {
     case 'photo':return netPhoto(b.file,b.text);
     case 'table':return '<div class="net-table-scroll" tabindex="0"><table><thead><tr>'+b.cols.map(c=>'<th scope="col">'+escapeHTML(c)+'</th>').join('')+'</tr></thead><tbody>'+
       b.rows.map(row=>'<tr>'+row.map(c=>'<td>'+escapeHTML(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-    case 'reply': {
-      if(netTab().authorOnly&&b.by!==a.by)return '';
-      const reference=a.id+'#'+(b.ref||String(replyNo));
-      return '<article class="net-reply"><header><b>'+escapeHTML(b.by)+'</b><span>'+replyNo+' 楼 · '+escapeHTML(b.date)+'</span></header><p>'+escapeHTML(b.text)+'</p>'+
-        netButton('cite',reference,state.web.citation===reference?'已引用此楼':'引用此楼')+'</article>';
-    }
+    case 'reply':return forumReply(b,a,replyNo);
     default:return '<p>'+escapeHTML(b.text||'')+'</p>';
   }
 }
@@ -278,19 +252,7 @@ function postalLookup() {
     (track?'<h3>'+escapeHTML(track.title)+'</h3><ol>'+track.rows.map(row=>'<li><small>'+escapeHTML(row[0])+' · '+escapeHTML(row[1])+'</small><b>'+escapeHTML(row[2])+'</b></li>').join('')+'</ol><p>'+escapeHTML(track.note)+'</p>':
       code?'<p role="status">未找到这笔业务。请核对字母和流水号。</p>':'')+'</section>';
 }
-function netArticle(a) {
-  const site=a.id.split('/')[0], s=NET_SITES[site];let floor=1,filterShown=false;
-  let blocks='';
-  for(const b of a.blocks) {
-    if(b.t==='reply'&&!filterShown){filterShown=true;blocks+='<div class="net-reply-head"><h3>跟帖</h3>'+netButton('author','',netTab().authorOnly?'查看全部回复':'只看楼主','aria-pressed="'+netTab().authorOnly+'"')+'</div>';}
-    blocks+=renderNetBlock(b,a,b.t==='reply'?++floor:0);
-  }
-  const sectionRoute='section:'+site+':'+a.section;
-  const breadcrumb=safeNetRoute(sectionRoute)?netLink(sectionRoute,a.section):escapeHTML(a.section);
-  return '<div class="net-website net-'+site+'">'+siteHeader(site,a.section)+'<main class="net-sitebody net-document"><nav class="net-crumb">'+netLink(site,s.name)+' / '+breadcrumb+'</nav><h1>'+escapeHTML(a.title)+
-    '</h1><div class="net-byline">'+escapeHTML(a.by)+'　'+escapeHTML(a.date)+'</div>'+(a.id==='post/status'?postalLookup():'')+
-    '<div class="net-prose">'+blocks+'</div></main><footer>'+s.name+' · '+netLink(site,'返回首页')+'</footer></div>';
-}
+
 function netClips() {
   return '<main class="net-deskpage"><h1>网页夹</h1><p>夹存的原页可以随时重开。</p>'+
     (state.web.clips.length?'<ul>'+state.web.clips.map(id=>'<li>'+netLink(id,NET_INDEX.get(id).title)+'<small>'+NET_SITES[id.split('/')[0]].name+'</small></li>').join('')+'</ul>':'<p>在一篇报道、帖子或资料页上点「夹存本页」，就会留在这里。</p>')+
@@ -323,11 +285,14 @@ function netLead(n) {
   if(n===3)form='<p class="net-progress-line">相关查询轨迹　'+(w.shipments.includes('LH-4417')?'已调出':'待核')+'</p>'+
     netSelect(n,'answer','在这笔业务里，退回移交台的是',[['object','寄存的原件'],['receipt','签收回联'],['both','原件和回联']]);
   const complete=w.solved.includes(n);
-  return '<main class="net-deskpage"><small>'+fieldNames[n]+' · 网上查证</small><h1>'+c.title+'</h1><p>'+c.prompt+'</p><div class="net-seed">'+netLink(c.start,'翻开最初的出处 · '+netTitle(c.start))+'</div>'+
-    (complete?'<p class="net-filed" role="status"><b>来源已核实。</b>'+NET_FINDINGS[n]+'</p>':'')+form+
-    '<div class="net-desk-actions">'+netButton('submitLead',n,complete?'重新核对':'把判断归卷')+netButton('hintLead',n,'查阅提示 '+w.hints[n]+'/2',''+(w.hints[n]>=2?'disabled':''))+'</div>'+
-    c.leads.slice(0,w.hints[n]).map(x=>'<p class="net-hint">'+x+'</p>').join('')+
-    (complete?button('back',null,'line-btn','回到调查'):'')+'</main>';
+  const hasEvidence=[w.clips.includes('paper/proof')&&w.clips.includes('office/dispatch'),hasOld&&hasNew,!!w.citation,w.shipments.includes('LH-4417')][n];
+  const conclusion=complete?'<p class="net-filed" role="status"><b>来源已核实。</b>'+NET_FINDINGS[n]+'</p>'+button('deskGuide',null,'net-next-step','继续调查 · '+escapeHTML(deskDirection().title)+'　→'):'';
+  return '<main class="net-deskpage"><small>'+fieldNames[n]+' · 声像室调查便笺</small><h1>'+c.title+'</h1>'+conclusion+'<p>'+c.prompt+'</p><div class="net-seed">'+netLink(c.start,'查阅原文 · '+netTitle(c.start))+'</div>'+
+    (n===0&&!complete?'<p class="net-meta">在地址栏点 ☆ 收藏出处，随后点「回调查便笺」写下判断。</p>':'')+
+    '<details class="net-verdict" '+(hasEvidence&&!complete?'open':'')+'><summary>'+(complete?'回看提交的依据':'填写核对意见')+'</summary>'+form+
+    '<div class="net-desk-actions">'+netButton('submitLead',n,complete?'重新核对':'把判断归卷')+'</div></details>'+
+    (!complete?netButton('hintLead',n,'看一条提示 '+w.hints[n]+'/2',''+(w.hints[n]>=2?'disabled':'')):'')+
+    c.leads.slice(0,w.hints[n]).map(x=>'<p class="net-hint">'+x+'</p>').join('')+'</main>';
 }
 function submitWebLead(n) {
   const w=state.web,d=w.draft[n],seen=(...ids)=>ids.every(id=>w.visits.includes(id));
@@ -350,10 +315,12 @@ function submitWebLead(n) {
   persist();netMessage='网上来源已归卷。';refreshNet(true);
 }
 function netContent(route) {
+  if(route.startsWith('issue:'))return pressIssue(route.slice(6));
   if(NET_INDEX.has(route))return netArticle(NET_INDEX.get(route));
   if(Object.hasOwn(NET_SITES,route))return netSiteHome(route);
   if(route.startsWith('section:')){const [,site,...s]=route.split(':');return netSiteHome(site,s.join(':'));}
   if(route.startsWith('search:'))return netSearch(route.slice(7));
+  if(route.startsWith('find:')){const [,site,...q]=route.split(':');return netSearch(q.join(':'),site);}
   if(route.startsWith('case:'))return netLead(Number(route.slice(5)));
   return route==='clips'?netClips():netHome();
 }
@@ -369,6 +336,8 @@ document.addEventListener('click',event=>{
   if(!b||b.disabled||current()?.type!=='web')return;
   const val=b.dataset.netValue,w=state.web,t=netTab();netNotice('');
   switch(b.dataset.netOp){
+    case 'reload':refreshNet(true);netNotice('已刷新当前页。');return;
+    case 'openingBack':visitWebRoute('forum/cutting');scrollToOpeningReply();return;
     case 'newTab':visitWebRoute('home',true);return;
     case 'tab':rememberWebScroll();w.active=Number(val);break;
     case 'closeTab':{
@@ -388,13 +357,23 @@ document.addEventListener('click',event=>{
     case 'submitLead':if(netRoute()==='case:'+val&&Number(val)<=state.stage)submitWebLead(Number(val));return;
     default:return;
   }
-  persist();refreshNet();
+  syncBrowserAddress('replaceState');persist();refreshNet();
 });
 document.addEventListener('change',event=>{
   const el=event.target;if(!el.hasAttribute?.('data-net-choice')||!netRoute().startsWith('case:'))return;
   state.web.draft[Number(netRoute().slice(5))][el.dataset.netChoice]=el.value;persist();
 });
 document.addEventListener('submit',event=>{
+  const form=event.target;
+  if(form.id==='issueLookup'){
+    event.preventDefault();visitWebRoute('issue:'+form.elements.issue.value);return;
+  }
+  if(form.matches('[data-site-search]')){
+    event.preventDefault();const word=form.elements.q.value.trim().slice(0,150);
+    if(word)visitWebRoute('find:'+form.dataset.siteSearch+':'+word);
+    return;
+  }
+  if(form.id==='openingReplyForm'){event.preventDefault();submitOpeningReply(form);return;}
   const f=event.target;if(!['netAddressForm','netSearchForm','netPostalForm'].includes(f.id))return;
   event.preventDefault();
   if(f.id==='netAddressForm'){const result=parseNetAddress(byId('netAddress').value);if(result.error)netNotice(result.error);else visitWebRoute(result.route);return;}

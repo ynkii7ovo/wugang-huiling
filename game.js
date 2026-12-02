@@ -15,6 +15,7 @@ const key = 'tidemark.fogbell.017';
 const fresh = () => ({
   stage: 0,
   started: false,
+  openingReply: false,
   seen: [],
   pins: [],
   hints: [0, 0, 0, 0],
@@ -57,6 +58,7 @@ function restore() {
   if (Number.isFinite(old.musicVolume))
     s.musicVolume = Math.max(0, Math.min(100, Math.round(old.musicVolume)));
   s.introSeen = old.introSeen === true || s.stage > 0;
+  s.openingReply = old.openingReply === true;
   s.notes = typeof old.notes === 'string' ? old.notes : '';
   s.web = cleanWeb(old.web);
   s.hints = s.hints.map((_, i) => Math.max(0, Math.min(3, Number(old.hints?.[i]) || 0)) | 0);
@@ -213,42 +215,7 @@ function timeline() {
     '</ol></aside>'
   );
 }
-function deskPage() {
-  const unlocked = available(),
-    stageItems = unlocked.filter((it) => it.chapter === Math.min(state.stage, 3));
-  const front = [...stageItems, ...unlocked.filter((it) => !stageItems.includes(it)).reverse()].slice(
-    0,
-    3
-  );
-  const cta =
-    nextAct() === 4
-      ? state.ending
-        ? '重阅结案卷'
-        : '签发结案卷'
-      : state.started
-        ? '继续调查'
-        : '开始调查';
-  return (
-    crumb('案件调查') +
-    '<section class="hero" aria-label="雾港回铃案件封面"><div class="hero-content"><div class="case-meta"><span class="case-chip"><i></i> CASE 017</span><span class="sep"></span><span>芦岬港 · 档案推理</span></div><h1>雾港回铃</h1><p class="hero-copy"><span>白礁灯塔撤线十二天后，岸台接到了它的来电。</span><span>十八年后，那盘带子又回到了岸上。</span></p><div class="hero-actions">' +
-    button('start', null, 'gold-btn', cta + icon('arrow')) +
-    button('web', null, 'listen-link', '<span class="play-ring">' + icon('globe') + '</span>上网查线索') +
-    '</div></div><span class="hero-caption"><i class="plate-mark"></i> FIG. 01 <span>白礁灯塔 · 撤线前</span></span><i class="corner len1"></i><i class="corner len2"></i></section>' +
-    '<div class="desk-grid"><section><div class="section-head"><h2>证物工作台</h2><span class="eng-label">EVIDENCE DESK</span>' +
-    button(
-      'workOpen',
-      benchKeys(Math.min(nextAct(), 3)).find((id) => !boardState(id).done) || 'A1',
-      'next-link desk-work-link',
-      '复原室'
-    ) +
-    button('view', 'archive', 'next-link', '查看全部 ' + icon('upRight')) +
-    '</div><div class="cards desk-cards">' +
-    front.map(evidenceCard).join('') +
-    '</div></section>' +
-    timeline() +
-    '</div>'
-  );
-}
+
 function archiveMatches() {
   const terms = search.trim().split(/\s+/u).map(catalogueTerm).filter(Boolean);
   return available().filter(
@@ -365,6 +332,8 @@ function changeView(to, writeAddress = true) {
 }
 const current = () => modalPath[modalPath.length - 1];
 function openModal(entry, nested = false) {
+  if(current()?.type==='web' && entry.type!=='web' && location.hash.startsWith('#/web/'))
+    writeGameAddress('#/'+view,'replaceState',null);
   if (!$dialog.open) returnFocus = document.activeElement;
   if (current()) {
     current().scroll = $dialog.scrollTop;
@@ -384,10 +353,15 @@ function backModal() {
     closeModal();
     return;
   }
+  const leavingWeb=current()?.type==='web';
   modalPath.pop();
+  if(leavingWeb && location.hash.startsWith('#/web/'))writeGameAddress('#/'+view,'replaceState',null);
   renderModal(true);
+  if(current()?.type==='web')syncBrowserAddress('replaceState');
 }
 function closeModal(restoreAddress = true) {
+  if(restoreAddress && current()?.type==='web' && location.hash.startsWith('#/web/'))
+    writeGameAddress('#/'+view,'replaceState',null);
   if (current()?.type === 'web') { rememberWebScroll(); persist(); }
   const wasCatalogueRecord = modalPath[0]?.catalogue;
   detachVoice();
@@ -736,6 +710,7 @@ function openChapter(n, nested = false) {
 }
 function startCase() {
   markStarted();
+  if (openingPending()) { openHarbourBrowser(0, false, openingResumeRoute()); return; }
   if (!state.introSeen && state.stage === 0) {
     openModal({ type: 'prologue', heard: false });
     return;
@@ -759,7 +734,7 @@ function prologuePage(e) {
     '<p class="reveal-text">「灯别关。她还在下面。」</p><p class="prose-block">前两声挨得很近。你以为带子已经走空，第三声才从耳机里轻轻碰了一下。磁带转到尽头，桌上的台灯还亮着。</p>' +
     deckHTML('mix') +
     '<div class="modal-foot"><span class="footnote">把来历、时间和声音分开查。</span>' +
-    button('enterCase', null, 'gold-btn', '打开第一幕 ' + icon('arrow')) +
+    button('enterCase', null, 'gold-btn', (state.openingReply ? '查旧报上的来铃时间 ' : '打开第一幕 ') + icon('arrow')) +
     '</div>';
   return shell(
     e.heard ? '第三下' : '闭馆后的铁盒',
@@ -769,8 +744,8 @@ function prologuePage(e) {
         ? follow
         : opening +
           '<div class="modal-foot">' +
-          button('hearOpening', 'silent', 'sub-btn', '静音读听写') +
-          button('hearOpening', 'sound', 'gold-btn', icon('music') + '有声进入') +
+          button('hearOpening', 'silent', 'gold-btn', '读磁带听写') +
+          button('hearOpening', 'sound', 'sub-btn', icon('music') + '播放原带') +
           '</div>'),
     'CASE 017 / PROLOGUE'
   );
@@ -1093,6 +1068,9 @@ document.addEventListener('click', (evt) => {
     case 'webLead':
       openHarbourBrowser(Number(v), true);
       break;
+    case 'webOpening':
+      openHarbourBrowser(0,false,OPENING_POST);
+      break;
     case 'hearOpening':
       if (e?.type === 'prologue') {
         e.heard = true;
@@ -1110,6 +1088,7 @@ document.addEventListener('click', (evt) => {
         state.introSeen = true;
         persist();
         openChapter(0);
+        if (state.openingReply) openHarbourBrowser(0, true);
       }
       break;
     case 'view':
@@ -1117,6 +1096,15 @@ document.addEventListener('click', (evt) => {
       break;
     case 'start':
       startCase();
+      break;
+    case 'openParcel':
+      if (state.openingReply && !state.introSeen) {
+        markStarted();
+        openModal({type:'prologue',heard:false});
+      } else startCase();
+      break;
+    case 'deskGuide':
+      openDeskDirection();
       break;
     case 'chapter':
       openChapter(Number(v));
@@ -1224,7 +1212,7 @@ document.addEventListener('click', (evt) => {
       if (state.endings.includes(v)) openModal({ type: 'ending', id: v });
       break;
     case 'settings':
-      openModal({ type: 'settings' });
+      openModal({ type: 'settings' }, e?.type==='web');
       break;
     case 'about':
       openModal({ type: 'about' }, !!e);
@@ -1353,4 +1341,8 @@ document.documentElement.style.setProperty('--headland', 'url("' + media('headla
 persist();
 renderMain();
 if (location.hash) followGameAddress();
+else if (state.stage===0 && !state.introSeen) {
+  if(!state.web.visits.length && netTab().past.length===1 && netRoute()==='home')netTab().past[0]=OPENING_POST;
+  openHarbourBrowser(0,false,openingResumeRoute(),'replaceState');
+}
 if (history.state?.tidemarkNotebook) openNotebook(null, true);

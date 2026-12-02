@@ -1,0 +1,286 @@
+/* A full browser window for the four local sites. */
+#viewer.web-wide { inset:0; margin:0; width:100%; max-width:100%; height:100dvh; max-height:100dvh; padding:0; border:0; border-radius:0; background:#fff; }
+.web-wide #dialogBody { width:100%; height:100%; }
+#netShell { flex:1; height:100%; color:#222c39; font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; background:#f5f7fa; }
+#netChrome { color:#465164; background:#fff; border-bottom:1px solid #bfc9d8; font-family:inherit; }
+#netChrome button,#netChrome summary { font-family:inherit; }
+.net-tabrow { align-items:center; gap:6px; padding:5px 16px 0; min-height:37px; background:#e0e6ef; }
+.net-tabstrip { align-self:stretch; align-items:flex-end; scrollbar-width:none; }
+.net-tab { height:34px; max-width:250px; border:0; border-radius:9px 9px 0 0; padding-inline:4px; }
+.net-tab.selected { background:#fff; }
+.net-tab button:first-child { display:flex; align-items:center; gap:8px; max-width:218px; color:#24354c; font-size:12px; }
+.net-tab button:first-child span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.net-tab canvas,.net-location canvas,.browser-note canvas,.site-search canvas,.from-forum canvas { width:17px; height:17px; flex:none; }
+.tab-site { flex:none; display:inline-grid; place-items:center; width:18px; height:18px; border-radius:4px; color:#fff; font:700 12px/1 "Microsoft YaHei",sans-serif; }
+.tab-forum {background:#2763ae}.tab-paper {background:#ad3029}.tab-office {background:#275e75}.tab-post {background:#267054}
+.browser-caption { margin-left:auto; padding-inline:12px; color:#616e80; font-size:12px; }
+#netChrome .net-tabrow>.browser-workspace {font-family:inherit;font-weight:500;line-height:1.2;font-size:12px;border-left:1px solid #acb8c9;border-radius:0;padding:0 10px}
+.net-location { display:flex; align-items:center; gap:4px; min-height:44px; padding:4px 15px; background:white; }
+#netChrome .net-location>button { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:32px; height:33px; padding:4px 7px; border-radius:5px; }
+#netChrome .net-location>button:hover,#netChrome summary:hover { background:#eef2f7; }
+#netChrome button:focus-visible,#netViewport :is(a,button,summary,input):focus-visible { outline:2px solid #2969ae; outline-offset:2px; }
+#netAddressForm { flex:1; align-items:center; width:auto; min-height:33px; margin:0 4px; background:#f0f3f8; border:1px solid transparent; border-radius:18px; padding-left:12px; }
+#netAddressForm:focus-within { background:#fff; border-color:#8aa5cb; }
+#netAddressForm input { font-family:Arial,"Microsoft YaHei",sans-serif; color:#293649; padding:5px 7px; }
+#netAddressForm button { border:0; color:#586982; padding:3px 11px; }
+#netChrome .browser-note { font-size:13px; white-space:nowrap; }
+#netChrome .browser-star { color:#576a84; font-size:24px; } #netChrome .browser-star[aria-pressed="true"] {color:#9b6a17}
+.browser-menu { position:relative; }
+.browser-menu summary { display:grid; place-items:center; width:36px; min-height:33px; list-style:none; border-radius:5px; cursor:pointer; font:bold 13px/1 Arial,sans-serif; }
+.browser-menu summary::-webkit-details-marker {display:none}
+.browser-menu>div { position:absolute; z-index:8; top:100%; right:0; width:172px; padding:5px; background:#fff; border:1px solid #cdd5df; box-shadow:0 8px 25px #20354a26; border-radius:7px; }
+.browser-menu div :is(a,button) { display:block; text-align:left; width:100%; padding:9px 12px; color:#32415a; text-decoration:none; font-size:14px; }
+.browser-menu div :is(a,button):hover {background:#ecf2fa}
+#netViewport {background:#f4f6f9; scrollbar-color:#b7bfca #f2f4f7; }
+.browser-task {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px;background:#eff4fa;color:#56677b;font-size:12px}
+.browser-task a {display:inline-flex;align-items:center;min-height:28px;color:#294f80;text-decoration:underline}
+
+/* Local site identities and common document furniture. */
+.net-website { --site:#315d9a; --site-dark:#20497c; --line:#dce2eb; --web-accent:var(--site); --web-rule:var(--line); --soft:#ecf2fa; --measure:1080px; background:#f4f6f9; color:#243043; }
+.net-forum {--site:#245eaa;--site-dark:#1b4d90;--soft:#eaf2fd}
+.net-paper {--site:#a32726;--site-dark:#801f22;--soft:#faf0ed;background:#f6f4ef}
+.net-office {--site:#245a72;--site-dark:#1a485e;--soft:#e8f2f5;background:#f1f5f7}
+.net-post {--site:#23634c;--site-dark:#194d3d;--soft:#eaf3ec;background:#f4f5ef}
+#netViewport .net-website a {color:var(--site);text-decoration:none}
+#netViewport .net-website a:hover {text-decoration:underline}
+.site-banner {background:#fff}
+.site-utility {color:#697380;background:#f4f5f7;border-bottom:1px solid #e8ebef;font-size:12px}
+.site-utility>div,.site-brandbar,.net-site-nav>div,.net-sitebody,.site-foot>div {box-sizing:border-box;width:min(calc(100% - 64px),var(--measure));margin-inline:auto}
+.site-utility>div {display:flex;justify-content:space-between;align-items:center;min-height:29px}
+.site-utility span:last-child {display:flex;align-items:center;gap:12px}
+.site-utility i {height:11px;border-left:1px solid #bfc6ce}
+#netViewport .site-utility a {color:#616d7b}
+.site-brandbar {display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:79px}
+.site-identity {display:inline-flex;align-items:center;gap:10px;min-width:0}
+#netViewport .site-identity:hover {text-decoration:none}
+.site-identity>span:last-child {display:flex;align-items:baseline;gap:14px}
+.site-identity b {font:800 34px/1.15 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.015em;color:var(--site-dark)}
+.site-identity small {color:#697887;font-size:13px;letter-spacing:.08em}
+.portal-mark {position:relative;overflow:hidden;display:inline-grid;place-items:center;flex:none;width:43px;height:43px;border-radius:9px;background:var(--site);color:white;font:bold 25px/1 STKaiti,KaiTi,serif}
+.mark-forum {background:#285ea5;box-shadow:inset -7px -6px 0 #174b92}
+.mark-forum::after {content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;background:#ffd392;border-radius:50%}
+.mark-paper {background:#a52a29;border:2px solid #a52a29;box-shadow:inset 0 0 0 2px #fcece6;border-radius:1px}
+.mark-office {background:#245a72;border-radius:3px}.mark-post {background:#28674f;border-radius:50%}
+.net-paper .site-identity b {font-family:"STSong","SimSun","Songti SC",serif;letter-spacing:.09em;font-size:39px}
+.net-office .site-identity b {font-size:30px;letter-spacing:.05em}.net-post .site-identity b {font-weight:750;color:#215740}
+.site-search {display:flex;width:210px;height:34px;align-items:center;border:1px solid #cbd3dc;border-radius:3px;overflow:hidden;background:#fff}
+.site-search input {width:0;flex:1;padding:5px 10px;border:0;background:transparent;color:#273446;font-size:14px;outline-offset:-2px}
+.site-search button {display:grid;place-items:center;min-width:35px;align-self:stretch;color:var(--site);background:var(--soft)}
+.net-website .net-site-nav {display:block;padding:0;border:0;background:var(--site);color:#fff}
+.net-site-nav>div {display:flex;align-items:stretch;overflow:auto;scrollbar-width:none;white-space:nowrap}
+#netViewport .net-site-nav a {flex:none;display:inline-flex;align-items:center;min-height:41px;padding:0 18px;color:#fff;font-size:15px;text-decoration:none!important}
+#netViewport .net-site-nav a:first-child {padding-inline:15px}
+#netViewport .net-site-nav a:hover,#netViewport .net-site-nav a.selected {background:var(--site-dark)}
+.net-sitebody,.net-document {max-width:var(--measure);padding:0 0 30px}
+.net-sitebody.portal-home {padding-top:22px}
+.site-columns {display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:18px;align-items:start}
+.site-columns>* {min-width:0}
+.net-crumb {display:flex;gap:9px;align-items:center;min-height:43px;margin:0;color:#677789;font-size:13px}
+.net-crumb i {color:#9ba8b7;font-style:normal}
+.site-rail {display:grid;gap:14px}
+.site-rail section,.lane-photo,.forum-thread,.official-article,.board-title,.thread-list,.public-index,.newspaper-list {border:1px solid var(--line);background:#fff}
+.site-rail section {padding:15px 16px}
+.site-rail h3,.board-title h1,.newspaper-list h2 {color:var(--site-dark);font-family:inherit}
+.site-rail h3 {margin:0 0 6px;font-size:16px}
+.site-rail ul,.newspaper-list ul,.duty-files ul {list-style:none;padding:0;margin:0}
+.site-rail li {border-top:1px solid #e8ecf1;padding:9px 0;font-size:14px;line-height:1.55}
+.site-rail li:first-child {border:0}
+.lane-photo img {width:100%;aspect-ratio:1.85;object-fit:cover;object-position:center 60%}
+.lane-photo div {padding:9px 13px;font-size:13px;color:#57687d}
+.net-website>.site-foot {padding:0;background:#edf0f3;color:#66717c;border-top:1px solid #d8dfe6}
+.site-foot>div {display:flex;justify-content:space-between;gap:16px;padding:15px 0;font-size:12px}
+
+/* Thread, floor replies and linked press clipping. */
+.thread-title,.first-floor,.official-article {padding:22px 28px}
+.thread-title {border-bottom:1px solid var(--line);padding-bottom:17px}
+.thread-section {display:inline-block;padding:2px 7px;background:var(--soft);color:var(--site);font-size:12px;font-weight:600}
+#netViewport .thread-title h1 {margin:8px 0 9px;font:700 clamp(22px,2.25vw,30px)/1.45 "Microsoft YaHei","PingFang SC",sans-serif;color:#16283d}
+.thread-meta,.net-byline {display:flex;align-items:center;gap:12px;color:#6d7887;font-size:13px}
+.thread-meta i {height:12px;border-left:1px solid #c5cdd6}
+.first-floor {padding-top:18px}
+.floor-author,.net-reply .floor-author {display:flex;gap:10px;justify-content:flex-start;align-items:center;margin-bottom:13px}
+.forum-avatar,.net-reply header .forum-avatar {display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:4px;background:#a35c36;color:white;font:600 20px/1 "STKaiti","KaiTi",serif}
+.avatar-1,.net-reply header .avatar-1 {background:#497087}.avatar-2,.net-reply header .avatar-2 {background:#5e765b}.avatar-3,.net-reply header .avatar-3 {background:#885d65}.avatar-4,.net-reply header .avatar-4 {background:#766493}
+.floor-author>div {min-width:0;line-height:1.3}
+.floor-author b {color:#28486c;font-size:15px}
+.floor-author em {font-style:normal;font-size:11px;color:#965229;background:#faeee0;padding:2px 5px;margin-left:6px}
+.floor-author small {display:block;margin-top:3px;font-size:12px;color:#687789}
+.floor-author>span:last-child {margin-left:auto;color:#788598;font-size:12px}
+.net-prose {font:16px/1.85 "Microsoft YaHei","PingFang SC",sans-serif;color:#253342}
+.net-prose p {margin:0 0 12px}
+#netViewport .cutting-attachment {display:flex;align-items:center;gap:12px;background:#eef4fc;border:1px solid #b3c8e2;border-left:3px solid #3266a7;margin:14px 0 0;padding:12px 14px;color:#214f85}
+#netViewport .cutting-attachment:hover {background:#e2edfa;text-decoration:none}
+.cutting-attachment>span:nth-child(2) {display:grid;line-height:1.5}
+.cutting-attachment small {font-size:12px;color:#516a83}
+.cutting-attachment strong {font-size:17px}
+.cutting-attachment+p {margin-top:13px;color:#5a6675;font-size:14px}
+.reply-attachment {padding:5px 24px}
+.cutting-attachment>b {margin-left:auto;font:26px Georgia,serif}
+.clipping-paper {flex:none;display:flex;flex-direction:column;gap:2px;width:43px;height:48px;align-items:stretch;justify-content:center;transform:rotate(-4deg);padding:5px 4px;background:#f3ead7;border:1px solid #cdbfa1;box-shadow:2px 2px 0 #b6c3cd}
+.clipping-paper b {color:#754437;font:700 8px/1.6 SimSun,serif;border-bottom:1px solid #8c705d;text-align:center}
+.clipping-paper i {height:2px;background:repeating-linear-gradient(90deg,#a39275 0 4px,transparent 4px 5px)}
+.reply-wait {border-top:1px solid var(--line);background:#f7f9fc;padding:13px 28px;color:#637187;font-size:13px}
+.net-reply-head,.opening-sent>h3 {padding:10px 24px;margin:0;background:#eff3f8;border:0;border-block:1px solid var(--line);font-family:inherit;font-weight:600;font-size:16px;line-height:1.5}
+.net-reply-head small {color:#61748a}.net-reply-head h3,.opening-sent>h3 {font-size:16px}
+.net-reply {padding:16px 24px;border:0;border-bottom:1px solid var(--line);margin:0;background:#fff}
+.net-reply p {font-size:15px;line-height:1.75;color:#263648}
+.net-reply button {margin-top:6px}
+.opening-compose {border-top:1px solid var(--line);padding:18px 25px 23px;background:#fafbfd}
+.opening-compose fieldset {border:0;margin:0;padding:0;min-width:0}
+.opening-compose legend {font-size:19px;font-weight:bold;color:#25476e}
+.opening-compose p,.parcel-alert p {color:#4e5d70;font-size:14px}
+.opening-compose label {display:flex;align-items:center;gap:8px;min-height:39px;line-height:1.5;cursor:pointer;color:#28394d}
+.opening-compose input {accent-color:#245eaa;flex:none}
+#netViewport .forum-primary {display:inline-flex;align-items:center;justify-content:center;border:1px solid #245598;border-radius:3px;background:#285da5;color:#fff!important;padding:8px 17px;font-weight:600;font-size:15px}
+.reply-feedback:not(:empty) {padding:8px;border-left:3px solid #b17639;background:#fff3e3;color:#704b24}
+.parcel-alert,.from-forum,.back-to-post {display:flex;align-items:center;gap:12px;background:#edf4fd;border:1px solid #cad9ea}
+.parcel-alert {align-items:flex-start;padding:14px 16px;margin:16px}
+.parcel-alert canvas {width:24px;height:24px;flex:none;color:#315f97}
+.parcel-alert p {margin:5px 0 8px}
+.from-forum,.back-to-post {padding:6px 12px;justify-content:space-between;color:#48637c;font-size:13px}
+.from-forum {margin:0 0 10px}.from-forum span {display:flex;gap:6px;align-items:center}.from-forum button {color:#285b98;text-decoration:underline}
+.back-to-post {margin-top:16px}
+
+.official-article {padding:27px 34px}
+.official-article>header {padding-bottom:12px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.official-article>header>small {color:var(--site);font-weight:650}
+#netViewport .official-article h1 {color:#23272d;font-size:clamp(25px,2.7vw,36px);line-height:1.45;margin:8px 0 12px}
+.official-article .net-byline {padding:0;border:0;flex-wrap:wrap;margin:0}
+.net-paper .official-article .net-prose>p {text-indent:2em}
+.net-paper .official-article .net-prose>.net-related {text-indent:0}
+.net-website .net-related {padding:9px 12px;border-left:3px solid var(--site);background:var(--soft)}
+.news-lead,.postal-desk {display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center;padding:18px;margin-bottom:18px;background:#fff;border:1px solid var(--line)}
+.news-lead figure {position:relative;margin:0}
+.news-lead img,.postal-desk>img {width:100%;aspect-ratio:2.15;object-fit:cover}
+.news-lead figcaption {position:absolute;inset:auto 0 0;padding:6px 10px;background:#19212ad9;color:#fff;font-size:12px}
+.news-lead small,.postal-desk>div>small {font-size:13px;color:var(--site);font-weight:700}
+.news-lead h1 {font:700 clamp(24px,3vw,32px)/1.45 "STSong","SimSun",serif;margin:8px 0}
+.news-lead p,.public-index>p,.newspaper-list li p {color:#64717d;font-size:14px;line-height:1.65}
+.news-lead time {font-size:13px;color:#727989}
+.issue-lookup {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;padding:9px 14px;border:1px solid #d9c5be;background:#fff}
+.issue-lookup label {color:#892b29;font-weight:650;margin-right:4px}
+.issue-lookup :is(select,button) {border-radius:2px;padding:6px 9px;font:inherit}
+.issue-lookup select {color:#433532;background:#fff;border:1px solid #cfb9b3}
+.issue-lookup button {color:white;background:#97312d}
+.newspaper-list,.public-index {padding:18px 24px}
+.newspaper-list h2,.public-index h1 {font-size:22px;margin:0 0 10px;border-bottom:2px solid var(--site);padding-bottom:8px}
+.newspaper-list li {padding:11px 0;border-bottom:1px solid var(--line)}
+.newspaper-list li>span {float:right;color:#6f7c88;font-size:13px;padding:3px 0 0 8px}
+.newspaper-list li p {margin:4px 0 0}
+.board-title,.thread-list-head,.thread-list article {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px}
+.board-title {border-bottom:0}.board-title h1 {margin:0;font-size:22px}.board-title span,.thread-list p,.thread-list small {color:#68788d;font-size:12px}
+.thread-list-head,.thread-list article {display:grid;grid-template-columns:minmax(0,1fr) 45px 110px;font-size:13px}
+.thread-list-head {background:#eaf1fa;color:#465d7c;padding-block:8px}
+.thread-list article {border-top:1px solid var(--line);color:#526479}
+.thread-list article h3 {margin:2px 0;font-size:16px}.thread-list article p {margin:0}
+.registry-row,.registry-head {display:grid;grid-template-columns:minmax(0,1fr) 135px 110px;gap:12px;align-items:center;padding:12px;border-bottom:1px solid #dfe7ec}
+.registry-head {background:#e6f0f4;font-weight:600}.registry-row span,.registry-row time {color:#60737e;font-size:13px}
+.postal-desk {grid-template-columns:1.3fr 1fr;background:#f2f7ef;border-top:3px solid var(--site)}
+.postal-desk .net-tracker {margin:8px 0 0;padding:0;background:transparent;border:0}
+.net-post .net-tracker button {background:#286b50}.net-post .net-tracker h2 {font-family:inherit}
+.portal-search {padding:clamp(30px,9vh,100px) 24px;max-width:700px;margin:0 auto;color:#2f455f}
+.search-identity {display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:20px;color:#295f9d}
+.search-identity canvas {width:36px;height:36px}
+#netViewport .search-identity h1 {margin:0;color:#27568d;font:bold 35px/1.25 "Microsoft YaHei",sans-serif}
+.portal-search .net-search-form {background:#fff}
+.portal-search .net-search-form button {background:#2d62a3}
+.portal-search h2 {font-size:15px;margin:27px 0 10px;color:#56677b}
+.portal-shortcuts {display:flex;flex-wrap:wrap;gap:9px 17px}
+.portal-shortcuts a {display:flex;align-items:center;gap:6px;min-height:39px;color:#35495f;text-decoration:none;font-size:14px}
+.portal-shortcuts .portal-mark {width:25px;height:25px;font-size:15px;border-radius:4px}
+.search-return {margin-top:24px;font-size:14px}
+.net-deskpage {background:#fff;border:1px solid #dce3ed;margin:20px auto;padding:22px;color:#28384c}
+.net-verdict {margin:16px 0;padding:9px 12px;border:1px solid #cbd7e6;background:#f6f8fb}
+.net-verdict summary {cursor:pointer;font-weight:650;color:#355775}
+#netViewport .net-next-step {background:#235888;color:white;padding:10px 16px;border-radius:3px}
+
+/* The investigation desk after leaving the public sites. */
+.duty-desk {max-width:970px;margin:0 auto;padding:clamp(22px,5vw,52px) 0}
+.duty-heading p {margin:0;color:#a7bab4;font-size:14px}
+.duty-heading h1 {margin:6px 0 23px;color:#f0eee4;font:600 clamp(34px,6vw,54px)/1.25 var(--serif)}
+.duty-layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(190px,1fr);gap:20px;align-items:start}
+.duty-letter,.duty-files {padding:clamp(20px,3vw,34px);background:#1c2c29;border:1px solid #40544f}
+.duty-letter {border-top:3px solid #cba869}.duty-meta {display:flex;gap:12px;color:#c4ae83;font-size:13px}
+.duty-letter h2 {font:600 clamp(23px,3vw,32px)/1.45 var(--serif);margin:13px 0 9px;color:#f3efe5}
+.duty-letter p {color:#c1cdc7;font-size:16px;line-height:1.8;margin:0 0 16px}
+.duty-letter .hero-actions {margin-top:0}
+.duty-files h2 {margin:0 0 9px;font:600 18px var(--serif);color:#e4e6dd}
+.duty-files li {border-bottom:1px solid #354b45}
+.duty-files .desk-file {display:flex;align-items:center;text-align:left;gap:9px;color:#cfdbd6;padding:8px 0;font-size:14px}
+.desk-file canvas {width:18px;height:18px}.duty-files .text-btn {margin-top:10px}
+.duty-more {margin-top:16px;color:#b6c8c2;font-size:14px}
+.duty-more summary {cursor:pointer;padding-block:8px}.duty-more>div {display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.desk-next {margin:12px 0;padding:12px 14px;background:#24362e;border-left:3px solid #c8aa70}
+.desk-next b {display:block;color:#eadbb9}.desk-next button {margin-top:7px}
+.atlas-all {margin:12px 0;border:1px solid #41554f;padding:8px 13px}
+.atlas-all>summary {cursor:pointer;min-height:36px;display:flex;align-items:center;color:#d6e0d7}
+.atlas-all>summary::before {content:"▸";margin-right:8px}
+.atlas-all[open]>summary::before {content:"▾"}
+
+@media(max-width:900px) {
+  .site-columns {grid-template-columns:minmax(0,1fr) 210px;gap:12px}
+  .site-brandbar,.site-utility>div,.net-site-nav>div,.net-sitebody,.site-foot>div {width:calc(100% - 32px)}
+}
+@media(max-width:740px) {
+  .site-columns,.duty-layout {grid-template-columns:minmax(0,1fr)}
+  .site-rail {display:none}.duty-files {padding:16px 20px}
+  .net-location {padding:2px 5px;gap:0}
+  #netChrome .net-location>button,.browser-menu summary,#netAddressForm button,.net-tab button,.net-tabrow>button,.site-search button {min-height:44px;min-width:38px}
+  .net-tabrow {padding:env(safe-area-inset-top,0px) 6px 0;min-height:35px;gap:2px}
+  .net-tab {height:39px;max-width:205px}
+  .net-tab button:first-child {max-width:165px}
+  .net-tabstrip {scrollbar-width:none}
+  .browser-caption {font-size:11px;padding:0 5px}
+  #netChrome .net-tabrow>.browser-workspace {margin-left:auto;min-width:44px}
+  .net-location .browser-reload {display:none!important}
+  #netAddressForm {padding-left:7px;margin:0 1px}
+  #netAddressForm input {padding-left:4px;font-size:16px}
+  #netAddressForm>canvas {display:none}
+  #netAddressForm button {padding:0 4px;min-width:27px}
+  #netChrome .browser-note {min-width:40px;padding:2px}
+  .browser-note>span {display:none}
+  .site-utility {display:none}
+  .site-brandbar,.net-site-nav>div,.site-foot>div {width:calc(100% - 26px)}
+  .site-brandbar {min-height:57px;gap:12px}
+  .site-identity {gap:7px}.site-identity>span:last-child {display:block}
+  .site-identity b,.net-office .site-identity b {font-size:23px}.net-paper .site-identity b {font-size:25px}
+  .site-identity small {display:block;font-size:10px;letter-spacing:.12em}
+  .site-identity .portal-mark {width:33px;height:33px;font-size:21px}
+  .site-search {width:105px;min-height:36px;height:auto}
+  .site-search input {font-size:16px;padding:3px 5px;min-width:0}
+  .site-search button {min-width:31px}
+  #netViewport .net-site-nav a,#netViewport .net-site-nav a:first-child {padding-inline:11px;min-height:41px;font-size:14px}
+  .net-sitebody,.net-document {width:100%;padding:0 0 14px}
+  .net-crumb {margin:0 13px;min-height:34px;gap:6px;font-size:12px}
+  .site-columns>.forum-thread,.site-columns>.official-article {border-inline:0}
+  .thread-title {padding:13px 16px 10px}
+  #netViewport .thread-title h1 {font-size:21px;line-height:1.4;margin:4px 0 6px}
+  .thread-title .thread-section {display:none}
+  .first-floor {padding:12px 16px}
+  .floor-author,.net-reply .floor-author {margin-bottom:9px}
+  .net-prose {font-size:15px;line-height:1.7}
+  .net-prose p {margin:0 0 8px}
+  #netViewport .cutting-attachment {margin-top:10px;padding:8px 10px;min-height:53px}
+  .clipping-paper {height:37px;width:34px}
+  .reply-wait,.opening-compose,.net-reply {padding:12px 16px}
+  .opening-compose label,#netViewport .forum-primary,.from-forum button {min-height:44px}
+  .official-article {padding:16px}
+  #netViewport .official-article h1 {font-size:25px}
+  .from-forum {margin:0 8px 6px}
+  .back-to-post {flex-wrap:wrap}
+  .net-sitebody.portal-home {padding:10px 8px}
+  .news-lead,.postal-desk {grid-template-columns:1fr;gap:10px;padding:12px}
+  .postal-desk>img {display:none}.news-lead img {aspect-ratio:2.8}
+  .thread-list-head,.thread-list article {grid-template-columns:minmax(0,1fr) 40px}
+  .thread-list-head span:last-child,.thread-list article>span:last-child {display:none}
+  .registry-row,.registry-head {grid-template-columns:minmax(0,1fr) 86px;gap:5px;padding:10px 4px}
+  .registry-row>span,.registry-head>span:nth-child(2) {display:none}
+  .public-index,.newspaper-list {padding:12px}
+  .site-foot>div {padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:355px) {
+  .browser-caption {display:none}.net-location>button[data-net-op="forward"]:disabled {display:none!important}
+  .net-prose {font-size:15px}.site-search {width:90px}
+  .thread-title,.first-floor {padding-inline:13px}
+  .first-floor {padding-top:9px}.net-crumb {min-height:29px}
+}
