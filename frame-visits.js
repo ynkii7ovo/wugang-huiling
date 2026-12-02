@@ -8,6 +8,8 @@ const FRAME_VISITS={
  interviews:{after:'copies',site:'lane',who:'林麦',title:'找那天在场的人说几句话',line:'阿满的店开门了。我先问他那天下午在哪，再去找记得我那只手的人。有些话，我想听他们自己说。',docs:['lane-guests','lane-copies','cut-slate'],hint:'问徐小棠护腕是谁的、她怎么认得。问梁姐，当年的女孩为何要走那几步。问题可以自己打字。',help:'徐小棠聊“护腕”后追问“怎么认出”。梁姐聊“车站”后追问“为什么请我穿姐姐的外套”。阿满和其他问题可自由问。',result:'小棠说她见过那只手。梁姐说她见过我穿上那件衣服。我把两段话记在一起，重新打开原片。'}
 };
 for(const [id,story] of Object.entries(FRAME_VISITS))FRAME_STEPS.splice(FRAME_STEPS.findIndex(s=>s.id===story.after)+1,0,{...story,id});
+FRAME_STEPS.find(s=>s.id==='meeting').docs.push('home-season');
+FRAME_STEPS.find(s=>s.id==='align').docs.push('home-gap');
 const sixPieces=['左上，暗窗、灰绿柜与背景','正上，妈妈的短发和眉眼','右上，门框与斜胶带','左下，窗沿和靠近柜子的衣袖','正下，两只手与绿色提梁','右下，罐身边缘和木门'];
 const mosaicStart=[4,0,5,2,1,3];
 function mosaic(s){
