@@ -1,95 +1,31 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-  <meta name="theme-color" content="#101817">
-  <meta name="description" content="白礁灯塔拆掉电话后的第十二天，岸台接到了它的来电。打开卷宗，亲手复核一桩原创海港悬案。">
-  <link rel="icon" href="assets/mark.png" type="image/png">
-  <title>雾港回铃 ｜ 潮痕档案馆</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="field.css">
-  <link rel="stylesheet" href="bench.css">
-  <link rel="stylesheet" href="notebook.css">
-  <link rel="stylesheet" href="catalogue.css">
-  <link rel="stylesheet" href="mobile.css">
-  <link rel="stylesheet" href="web.css">
-  <link rel="stylesheet" href="portal.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eff2ef">
+<meta name="description" content="失踪六年的姐姐用过一台银色相机。今天，有人在槐市闲集把它挂了出来。原创网页悬疑游戏《试机照》。">
+<title>银色卡片机 · 槐市闲集｜试机照</title>
+<script>if (location.hash.startsWith('#/') && !/^#\/f(?:\/|$)/.test(location.hash)) location.replace('harbour.html'+location.search+location.hash);</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='3' y='11' width='42' height='30' rx='8' fill='%23243931'/%3E%3Ccircle cx='25' cy='26' r='9' fill='%23e8b875'/%3E%3Ccircle cx='25' cy='26' r='5' fill='%23243931'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="frame.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">跳至卷宗</a>
-  <header class="masthead">
-    <div class="mast-inner frame">
-      <button class="brand" data-action="view" data-value="desk" aria-label="潮痕档案馆，返回调查台">
-        <span class="brand-mark"><canvas data-icon="lighthouse" width="42" height="42" aria-hidden="true"></canvas></span>
-        <span class="brand-name"><b>潮痕档案馆</b><small>TIDEMARK ARCHIVE</small></span>
-      </button>
-      <nav class="main-nav" aria-label="工作区">
-        <button data-action="view" data-value="desk"><canvas data-icon="desk" aria-hidden="true"></canvas>调查台</button>
-        <button data-action="web" aria-label="上网调查"><canvas data-icon="globe" aria-hidden="true"></canvas><span class="nav-wide">上网调查</span><span class="nav-short">上网</span></button>
-        <button data-action="view" data-value="field" aria-label="港区走访"><canvas data-icon="route" aria-hidden="true"></canvas><span class="nav-wide">港区走访</span><span class="nav-short">走访</span></button>
-        <button data-action="view" data-value="archive" aria-label="证物档案"><canvas data-icon="folder" aria-hidden="true"></canvas><span class="nav-wide">证物档案</span><span class="nav-short">馆藏</span></button>
-        <button data-action="view" data-value="notes" aria-label="调查手记"><canvas data-icon="note" aria-hidden="true"></canvas><span class="nav-wide">调查手记</span><span class="nav-short">手记</span></button>
-        <button class="notebook-tab" type="button" data-open-notebook aria-haspopup="dialog" aria-controls="fieldNotebook" aria-keyshortcuts="Alt+N" title="打开记录本（Alt+N）"><canvas data-icon="pencil" aria-hidden="true"></canvas><span>记录本</span></button>
-      </nav>
-      <div class="header-tools">
-        <button id="musicButton" class="ambient" data-music-toggle data-action="music" aria-label="原创配乐" title="开启或关闭原创配乐" aria-pressed="false"><canvas data-icon="music" aria-hidden="true"></canvas><span>配乐</span><b>关</b></button>
-        <span class="tool-rule"></span><button class="icon-button gear" data-action="settings" aria-label="游戏设置" title="游戏设置"><canvas data-icon="settings" aria-hidden="true"></canvas></button>
-      </div>
-    </div>
-  </header>
-  <main id="main" tabindex="-1" class="frame"></main>
-  <footer class="footer frame"><span><i class="foot-glyph"></i>潮痕档案馆 <em>/</em> 芦岬港地方声像室</span><button data-action="about">作品与操作说明 <span aria-hidden="true">↗</span></button></footer>
-  <dialog id="viewer" aria-labelledby="dialogTitle"><div id="dialogBody"></div></dialog>
-  <dialog id="fieldNotebook" aria-labelledby="notebookTitle">
-    <div class="notebook-inside">
-      <header class="notebook-head">
-        <span class="notebook-emblem" aria-hidden="true"><canvas data-icon="pencil"></canvas></span>
-        <h2 id="notebookTitle" tabindex="-1" autofocus>随身记录本</h2>
-        <button id="notebookClose" type="button" aria-label="合上记录本">合上<canvas data-icon="close" aria-hidden="true"></canvas></button>
-      </header>
-      <div class="notebook-source">
-        <span><small>此刻翻到</small><b id="notebookPlace"></b></span>
-        <button id="notebookStamp" type="button">记下出处</button>
-      </div>
-      <label class="sr-only" for="notebookText">随身调查笔记</label>
-      <textarea id="notebookText" placeholder="哪两句话对不上？先记在这里……" spellcheck="false"></textarea>
-      <footer class="notebook-foot"><span id="notebookStatus" role="status"></span><span id="notebookCount"></span></footer>
-    </div>
-  </dialog>
-  <div id="toast" role="status" aria-live="polite"></div>
-  <div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
-  <noscript>请在浏览器中启用 JavaScript 以打开这份互动卷宗。</noscript>
-  <script src="case.js"></script>
-  <script src="graphics.js"></script>
-  <script src="waveforms.js"></script>
-  <script src="sound.js"></script>
-  <script src="field-data.js"></script>
-  <script src="field-a.js"></script>
-  <script src="field-b.js"></script>
-  <script src="field-c.js"></script>
-  <script src="field-d.js"></script>
-  <script src="field-cross.js"></script>
-  <script src="field-memoirs.js"></script>
-  <script src="voice-index.js"></script>
-  <script src="field-ui.js"></script>
-  <script src="objects.js"></script>
-  <script src="night-data.js"></script>
-  <script src="paper-fold.js"></script>
-  <script src="trace-data.js"></script>
-  <script src="bench-engine.js"></script>
-  <script src="bench-tools.js"></script>
-  <script src="bench-ui.js"></script>
-  <script src="night.js"></script>
-  <script src="score.js"></script>
-  <script src="web-press.js"></script>
-  <script src="web-forum.js"></script>
-  <script src="web-office.js"></script>
-  <script src="web-post.js"></script>
-  <script src="web-browser.js"></script>
-  <script src="portal.js"></script>
-  <script src="catalogue.js"></script>
-  <script src="notebook.js"></script>
-  <script src="game.js"></script>
+<header class="chrome" aria-label="游戏内浏览器">
+ <div class="chrome-inner"><nav class="arrows" aria-label="浏览历史"><button id="back" aria-label="后退">‹</button><button id="forward" aria-label="前进">›</button></nav>
+ <button id="address" class="address" aria-label="打开地址和搜索"></button>
+ <button id="notebook" class="browser-tool" aria-label="打开随手记"></button><button id="menu" class="browser-tool" aria-label="浏览器菜单"></button></div>
+</header>
+<main id="app" tabindex="-1"></main>
+<aside id="trail" aria-label="回到当前调查"></aside>
+<dialog id="panel"><div id="panel-content"></div></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<script src="frame-old-data.js"></script>
+<script src="frame-life-data.js"></script>
+<script src="frame-story.js"></script>
+<script src="frame-scenes.js"></script>
+<script src="frame-desk.js"></script>
+<script src="frame-visits.js"></script>
+<script src="frame.js"></script>
 </body>
 </html>
