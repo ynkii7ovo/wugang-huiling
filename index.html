@@ -12,8 +12,9 @@
 </head>
 <body>
 <header class="chrome" aria-label="游戏内浏览器">
- <div class="chrome-inner"><nav class="arrows" aria-label="浏览历史"><button id="back" aria-label="后退">‹</button><button id="forward" aria-label="前进">›</button></nav>
+ <div class="chrome-inner"><strong id="opening-brand" hidden>试机照</strong><nav class="arrows" aria-label="浏览历史"><button id="back" aria-label="后退">‹</button><button id="forward" aria-label="前进">›</button></nav>
  <button id="address" class="address" aria-label="打开地址和搜索"></button>
+ <span id="plain-address" class="address" hidden></span>
  <button id="notebook" class="browser-tool" aria-label="打开随手记"></button><button id="menu" class="browser-tool" aria-label="浏览器菜单"></button></div>
 </header>
 <main id="app" tabindex="-1"></main>
@@ -26,6 +27,7 @@
 <script src="frame-scenes.js"></script>
 <script src="frame-desk.js"></script>
 <script src="frame-visits.js"></script>
+<script src="frame-opening.js"></script>
 <script src="frame.js"></script>
 </body>
 </html>

@@ -21,26 +21,15 @@ function range(label,key,value,min,max,left,right){return '<label class="range-l
 function desk(title,obj,side='C',aged=false){let v=OBJECTS[obj]||OBJECTS.empty;return '<div class="pane'+(aged?' aged':'')+'"><div class="pane-title">'+title+'</div><div class="tableview" role="img" aria-label="'+esc(v[1]+(obj==='empty'?'':'在'+SIDES[side]))+'">'+['L','C','R'].map(s=>'<span class="object">'+(s===side&&obj!=='empty'?v[0]:'')+'</span>').join('')+'</div><span>'+(obj==='empty'?'框内空着':v[1]+' · '+SIDES[side])+'</span></div>'}
 function choicesDirect(sets,action,selected){return '<div class="choices">'+Object.entries(sets).map(([v,k])=>btn(esc(k),action,v,{on:selected?.includes(v)})).join('')+'</div>'}
 function reply(text){return text?'<p class="response" role="status">'+esc(text)+'</p>':''}
-function captureStage(s) {
- return '<figure class="stage" aria-label="卖家发来的试拍"><div class="backdrop">'+photo('lab','绿色柜台、夹子和门框')+'</div><div class="print-on-table">'+photo('pickup','芥黄色衣服的女孩背对镜头，左手提着一袋葱')+'</div><span class="metalclip"></span>'+
- hot('放大女孩左袖','look','cuff',42,52,s.looks?.includes('cuff'))+hot('查看照片右下的白角','look','edge',79,76,s.looks?.includes('edge'))+hot('查看玻璃上的斜线','look','tape',88,29,s.looks?.includes('tape'))+'</figure>';
-}
 function chainView(id,s) {
  const c=chains[id],picked=s.chain||[];
- return '<div class="box"><h3>'+c.ask+'</h3><div class="'+(id==='strip'?'grid3':'choices')+'">'+c.display.map(v=>{
- const n=picked.indexOf(v);let label=c.items[v];if(id==='strip')label=photo(v,label)+'<b>'+label+'</b>';return btn(label+(n>=0?' · '+(n+1):''),'chain',v,{cls:id==='strip'?'tile':'choice',on:n>=0});}).join('')+'</div><p class="striporder">'+(picked.map(v=>c.items[v]).join(' → ')||'尚未放入')+'</p>'+btn('撤回上一件','undo')+'</div>'+goBtn(id==='strip'?'合上片袋':id==='copies'?'追到第一张图':id==='voice'?'接通信号':'听妈妈说完');
+ const buttons=c.display.map(v=>{const n=picked.indexOf(v);return btn(esc(c.items[v])+(n>=0?' · '+(n+1):''),'chain',v,{on:n>=0})}).join('');
+ return '<div class="box"><h3>'+c.ask+'</h3><div class="choices">'+buttons+'</div><p class="striporder">'+(picked.map(v=>c.items[v]).join(' → ')||'尚未放入')+'</p>'+btn('撤回上一件','undo')+'</div>'+goBtn(id==='copies'?'追到第一张图':id==='voice'?'接通信号':'听妈妈说完');
 }
 function sceneContent(id,s){
  if(FRAME_VISITS[id])return visitScene(id,s);
  if(FRAME_DESKS[id])return deskScene(id,s);
  if(chains[id])return chainView(id,s);
- if(id==='photo')return captureStage(s)+'<p>我低头看了一眼。那袋葱还挂在我左手上。</p><p class="figure-caption">点照片里的细节可放大。</p>'+choicesDirect({cuff:'放大袖口',edge:'翻看白边',tape:'门框的斜线'},'look',s.looks)+goBtn('问她在哪里按的快门');
- if(id==='shelf'){
- const cams={red:['银色卡片机','黑腕绳上有两道红线','白签 · 寄存 · 尾号214'],gray:['另一台银机','腕带是一整条灰绳','橙签 · 80元 · 尾号417'],black:['柜台借用机','黑机身，底角有处磕扁','磨花的借用牌 · B机']};
- return '<div class="grid3">'+['gray','black','red'].map(k=>btn('<span class="paper-tag '+(k==='gray'?'orange':'')+'">'+(s.turned?.includes(k)?cams[k][2]:cams[k][0])+'</span><small>'+cams[k][1]+'</small>','turn',k,{cls:'tile',on:s.camera===k})).join('')+'</div><p class="figure-caption">点机器翻背签，最后拿起的一台会留在柜台。</p>'+goBtn('请小顾把这台留下');
- }
- if(id==='order')return '<div class="receipt"><h3>春和照相 · 冲印取件</h3><p>柜名写在寄存袋上，号码印在取件联右下。</p></div><form data-form="order"><label class="range-label">取件号 <input class="textinput" name="ticket" autocomplete="off" placeholder="柜名和号码" value="'+esc(s.ticket||'')+'"></label><button class="primary">查看这袋照片</button></form>';
- if(id==='cabinet')return '<div class="box"><h3>街口照片</h3><figure class="stage">'+photo(s.yearView==='old'?'wall':'pickup',s.yearView==='old'?'旧底样同一排绿柜和白燕':'今天的绿柜和取件人')+'</figure>'+choicesDirect({old:'翻到旧样纸',new:'看今天的柜门'},'compare',[s.yearView||'new'])+'</div><form data-form="cabinet"><label>这排柜子第一次收件是哪年？ <input class="textinput" name="year" inputmode="numeric" maxlength="6" placeholder="四位年份" value="'+esc(s.year||'')+'"></label><div class="actions"><button class="primary">和旧册的日期比一比</button></div></form>';
  if(id==='stamp'){let offset=s.offset??2,leaf=s.leaf??'blue';return '<div class="box"><h3>样纸边的半枚骑缝章</h3><div class="viewer-stamp"><span class="stamp-half left">四</span><span class="stamp-half right" style="transform:translateY('+offset*7+'px);color:'+(leaf==='green'?'#497055':'#526790')+';border-color:'+(leaf==='green'?'#497055':'#526790')+'">'+(leaf==='green'?'月':'号')+'</span></div>'+group('摊开哪一页','leaf',{blue:'蓝章 · 取件联',green:'绿章 · 四月旧册'},leaf)+range('把断开的横笔移到齐平','offset',offset,-3,3,'往上','往下')+'</div>'+goBtn('压住这道接缝');}
  if(id==='paper'){const run=s.last||{},records=s.trials||[];return group('相纸','surface',{gloss:'亮面',matte:'哑面',direct:'直接拍柜台'},s.surface||'gloss')+group('放一样东西','object',{button:'蓝纽扣',clip:'长尾夹',foil:'糖纸'},s.object||'button')+group('放在哪边','side',{L:'我的左手边',R:'我的右手边'},s.side||'L')+'<div class="desk-pair">'+desk('我面前的柜台',s.object||'button',s.side||'L')+desk('旧样纸的这一格',run.surface==='gloss'?run.object:'empty',FLIP[run.side]||'C',true)+'</div><div class="row">'+btn('按一次快门','trial','',{cls:'gold'})+btn('收起试片','check')+'</div>'+(records.length?'<details class="box"><summary>桌上的试片 · '+records.length+' 张</summary>'+records.slice(-8).map(t=>'<p>'+({gloss:'亮面',matte:'哑面',direct:'直拍'}[t.surface])+'，'+SIDES[t.side]+OBJECTS[t.object][1]+'。旧照'+(t.surface==='gloss'?'的'+SIDES[FLIP[t.side]]+'也出现了它。':'没有动。')+'</p>').join('')+'</details>':'');}
  if(id==='knock'){
@@ -63,7 +52,6 @@ function sceneContent(id,s){
  return '';
 }
 
-const findLines={cuff:'左袖那道白线是一歪一正的两个叉。我自己缝的，第二针还扎过手。',edge:'白角翘起来，底下压着一道夹子的影子。柜子、女孩和马路，都在桌上这张相纸里。',tape:'斜线贴在照相馆的木门框上。在女孩身后那扇玻璃里，还能看见它的另一头。'};
 function pushUnique(s,key,v){s[key]||=[];if(!s[key].includes(v))s[key].push(v)}
 function textNorm(v){return String(v||'').normalize('NFKC').trim().replace(/[\s\-－·号]/g,'').toLowerCase()}
 function handleScene(id,action,val){
@@ -71,9 +59,6 @@ function handleScene(id,action,val){
  if(FRAME_DESKS[id]){deskAction(id,action,val);return}
  const s=workOf(id);let msg='';const okay=(x,m)=>{if(!x){s.msg=m;refresh(true);return false}return true};
  if(action==='set'){const [k,v]=val.split('|');s[k]=v;if(id==='bench'){s.n=0} }
- else if(action==='look'){pushUnique(s,'looks',val);showDetail(val==='cuff'?'pickup':'lab',val==='cuff'?'左袖和手里的袋子':val==='edge'?'小顾手机拍的柜台':'木门和斜胶带',findLines[val],val==='cuff'?[44,60]:val==='edge'?[63,78]:[89,31]);return}
- else if(action==='turn'){s.camera=val;pushUnique(s,'turned',val);playClick('paper')}
- else if(action==='compare'){s.yearView=val;pushUnique(s,'views',val)}
  else if(action==='chain'){s.chain||=[];if(s.chain.includes(val)){s.chain=s.chain.filter(k=>k!==val)}else{s.chain.push(val)}}
  else if(action==='undo'){(s.chain||[]).pop()}
  else if(action==='trial'){
@@ -94,10 +79,7 @@ function handleScene(id,action,val){
  else if(action==='showThing'){s.shown=val;msg={cuff:'“你没拆那针啊？”她把脸凑近。“手都伸不进去了，衣服给我穿算了。”',bag:'“葱白都钻出来了。”她给我指了个方向。我在袋底摸到一个洞。',red:'“长的给我，短的给你。”她朝我摊开手，问我为什么还没学会打牢一点。',candy:'她在纸上画了两个车票孔，圈住第三站。“这一站我想下来。”'}[val]}
  else if(action==='check'){
    if(chains[id]){if(!okay((s.chain||[]).join()===chains[id].order.join(),chains[id].fail))return}
-   else if(id==='photo'&&!okay(['cuff','edge'].every(k=>s.looks?.includes(k)),'我想先认一认左袖，再看那条白边到底是谁家的东西。'))return;
-   else if(id==='shelf'&&!okay(s.camera==='red','小顾把背签举给你。“这台要留下？对一下绳子和签吧，我昨天已经挂错过。”'))return;
-   else if(id==='order'&&!okay(/^向阳(?:柜)?0*42$/.test(textNorm(s.ticket)),'没查到这袋相纸。纸袋上的柜名要和小票的顺序号一起填。'))return;
-   else if(id==='cabinet'&&!okay(textNorm(s.year).replace('年','')==='2022'&&s.views?.includes('old'),'燕子的开柜帖记了准确年份。还可以把照片翻回旧样纸，看看上面有没有柜门。'))return;
+   else if(id==='cabinet'&&!okay(textNorm(s.year).replace('年','')==='2022','再看燕子的开柜帖。她说师傅刚揭掉保护膜，那条留言是哪一年发的？'))return;
    else if(id==='stamp'&&!okay(s.leaf==='green'&&Number(s.offset??2)===0,'印文在接缝上断开了。看看章的颜色，再上下挪挪那一笔。'))return;
    else if(id==='paper'){
     const trials=s.trials||[];const match=trials.some(a=>a.surface==='gloss'&&trials.some(b=>b.surface==='matte'&&b.side===a.side&&b.object===a.object)&&trials.some(b=>b.surface==='gloss'&&b.side!==a.side&&b.object===a.object));

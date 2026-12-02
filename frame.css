@@ -141,3 +141,45 @@ dialog::backdrop{background:#16251cf0;opacity:.46}#panel-content{padding:1.1rem}
  .stage{max-height:440px}.response{font-size:.88rem}dialog{max-height:91dvh}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important}
+#opening-brand{flex:1;color:#345141;font:650 1.02rem/1.3 Georgia,"Songti SC",SimSun,serif;letter-spacing:.13em}
+.prologue{background:#edeee5}.prologue .chrome{background:#edf0e9}.prologue .chrome-inner{max-width:830px}
+.intro-wrap{width:min(718px,calc(100% - 2rem));margin:clamp(.8rem,3vw,2.4rem) auto 2rem}
+.intro-letter{overflow:hidden;background:var(--paper);border:1px solid #d6d9cb;border-radius:13px;box-shadow:0 12px 40px #2730230b}
+.intro-street{position:relative;aspect-ratio:3.15;overflow:hidden;background:#a9aba0}
+.intro-street img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 53%}
+.intro-copy{padding:clamp(1.3rem,3.6vw,2.2rem) clamp(1.3rem,5vw,3rem)}
+.intro-copy h1{font:650 clamp(1.7rem,3.1vw,2.25rem)/1.38 "Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:.02em;margin-bottom:.85rem}
+.intro-copy>p:not(.kicker){max-width:38em;margin:.56rem 0;line-height:1.85}.intro-copy .kicker{letter-spacing:.05em;color:#617061;font-size:.8rem}
+.phone-alert{display:flex;align-items:center;gap:.82rem;margin-top:1.18rem;width:100%;text-align:left;color:#254b36;border:1px solid #b7c8ae;background:#edf3e6;border-radius:10px;padding:.8rem 1rem}
+.phone-alert small,.phone-alert b{display:block}.phone-alert small{font-size:.76rem;color:#52674f}.phone-alert b{font-size:1.02rem}.phone-alert .ico{margin-left:auto}
+.alert-mark{display:grid;place-items:center;color:#fff7e4;background:#355e43;border-radius:10px 10px 8px 3px;width:36px;height:36px;font-weight:bold;flex:none}
+.guided-mast .wrap{min-height:53px}.guided #plain-address{cursor:default}
+.listing-wrap{width:min(980px,calc(100% - 2rem));margin:1.3rem auto 4rem}
+.opening-listing .product-info{justify-content:center}.opening-listing .product-photo>img{min-height:270px}
+.listing-by{font-size:.83rem;color:var(--muted)}.seller-copy{font-size:.96rem;color:#4d5b50}
+.opening-thought{border-left:2px solid #a0ad94;padding-left:.75rem;font-size:.97rem;line-height:1.7;color:#3d4b40}
+.opening-wrap{width:min(636px,calc(100% - 2rem));margin:1.25rem auto 2.4rem}
+.opening-card{padding:clamp(1.1rem,2.6vw,1.9rem)}.opening-card header{margin-bottom:.75rem}.opening-card h1{font-size:clamp(1.4rem,2.7vw,1.9rem)}
+.opening-body .chat{margin:.6rem 0}.opening-body .reply{margin:.5rem 0 .55rem auto}
+.opening-body .stage{aspect-ratio:1.88;margin:.65rem 0}.opening-photo .cuff-closeup{object-position:35% 63%;transform:scale(2);transform-origin:34% 61%}
+.edge-closeup{position:absolute;inset:0;transform:scale(2.05);transform-origin:79% 80%}.opening-photo[data-inspect],.strap-photo{cursor:zoom-in}
+.opening-next{margin-top:.9rem;min-height:44px}.opening-next .ico{margin-left:.25rem}.strap-photo img{object-position:36% 59%}
+.claim-ticket,.strip-back,.folded-slip,.order-parts{max-width:360px;margin:1rem auto;padding:1.15rem 1.45rem;background:#eee9d8;color:#4c483a;border:1px solid #cfc5ac;border-radius:3px;box-shadow:1px 3px 0 #c2b9a42a}
+.claim-ticket{transform:rotate(-1deg)}.claim-ticket strong,.strip-back strong,.order-parts strong{display:block;font:650 1.4rem/1.65 Georgia,"Songti SC",SimSun,serif}.claim-ticket span,.folded-slip small{display:block;font-size:.88rem}
+.strip-back{background:#f0e6ce}.strip-back strong{color:#53725b}.folded-slip{width:min(79%,280px);transform:rotate(-2deg)}.folded-slip i{display:block;border-block:1px dashed #ad9f83;height:10px;margin:.6rem 0}
+.order-parts{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.order-parts figure+figure{padding-left:.7rem;border-left:1px dashed #b5a88a}
+.opening-order{display:grid;gap:.35rem}.opening-order label{font-size:.87rem;font-weight:650}.opening-order .opening-next{justify-self:start}.opening-feedback{font-size:.9rem;color:#80512f;margin:.45rem 0}
+.opening-instruction{margin:.75rem 0;font-size:.93rem}.opening-strip{margin:.6rem 0}.opening-body .striporder:empty{display:none}.undo-piece{margin-left:.25rem}
+@media(max-width:540px){
+ .intro-wrap,.opening-wrap,.listing-wrap{width:calc(100% - 1.1rem);margin:.55rem auto 1.15rem}.intro-street{aspect-ratio:2.55}.intro-copy{padding:1.07rem 1rem 1.2rem}
+ .intro-copy h1{font-size:1.57rem;margin-bottom:.55rem}.intro-copy>p:not(.kicker){font-size:.95rem;line-height:1.72}.phone-alert{padding:.68rem .72rem;gap:.62rem}.phone-alert b{font-size:.96rem}
+ .prologue .chrome-inner{padding-left:.9rem}.guided-mast .wrap{min-height:43px}.guided-mast .brandmark{width:27px;height:27px}.guided-mast .logo{font-size:1.06rem}
+ .opening-card{padding:.83rem}.opening-card header{margin-bottom:.45rem}.opening-body .opening-next,.opening-order .opening-next{width:100%}.opening-body .chat,.opening-body .reply{font-size:.9rem}.opening-body .opening-thought{font-size:.92rem}
+ .opening-listing .product-info{gap:.5rem}.opening-listing .product-photo>img{min-height:0;aspect-ratio:1.85}.listing-wrap{padding-bottom:3rem}
+ .opening-body .stage{aspect-ratio:1.85}.opening-body .opening-next{margin-top:.65rem}.undo-piece{margin-left:0}
+}
+@media(max-width:540px) and (max-height:650px){
+ .opening-body .stage{aspect-ratio:2.22}.opening-body .chat{margin:.33rem 0}.opening-body .reply{margin:.25rem 0 .35rem auto}.opening-wrap{margin-top:.38rem}
+ .opening-card .kicker{margin-bottom:.22rem}.opening-listing .product-photo>img{aspect-ratio:2.25}
+}
