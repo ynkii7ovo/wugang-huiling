@@ -10,6 +10,10 @@ const PORTALS = {
   post:  {mark:'邮', line:'西堤邮务服务站', home:'服务首页', scope:'搜公告'}
 };
 function openingPending() { return state.stage===0 && !state.introSeen && !state.openingReply; }
+function returningToPost() {
+  const t=netTab();
+  return !state.openingReply && (openingPending() || t.past[t.pos-1]===OPENING_POST);
+}
 function openingResumeRoute() {
   if(state.openingReply || !state.web.visits.includes(OPENING_POST)) return OPENING_POST;
   const route=netRoute();
@@ -56,7 +60,7 @@ function netChromeHTML() {
     netButton('reload','','↻','aria-label="刷新网页" title="刷新" class="browser-reload"')+
     '<form id="netAddressForm">'+icon('globe')+'<input id="netAddress" aria-label="输入港区网址或搜索词" enterkeyhint="go" autocomplete="off" spellcheck="false" value="'+escapeHTML(netAddress(route))+'"><button type="submit" aria-label="前往网址或搜索" title="前往">↵</button></form>'+
     (NET_INDEX.has(route)?netButton('clip','',clipped?'★':'☆','class="browser-star" aria-label="'+(clipped?'取消收藏':'收藏本页')+'" title="'+(clipped?'取消收藏':'收藏本页')+'" aria-pressed="'+clipped+'"'):'')+tools+'</div>'+
-    (state.introSeen&&!webDone(currentWebAct())&&route!=='case:'+currentWebAct()?'<div class="browser-task"><span>待查 · '+NET_CASES[currentWebAct()].title+'</span>'+netLink('case:'+currentWebAct(),'回调查便笺　›')+'</div>':'')+
+    (state.introSeen&&!webDone(currentWebAct())&&route!=='case:'+currentWebAct()&&route!==OPENING_POST&&!(route===CLIPPING&&returningToPost())?'<div class="browser-task"><span>待查 · '+NET_CASES[currentWebAct()].title+'</span>'+netLink('case:'+currentWebAct(),'回调查便笺　›')+'</div>':'')+
     '<div id="netNotice" role="status" '+(netMessage?'':'hidden')+'>'+escapeHTML(netMessage)+'</div>';
 }
 
@@ -191,7 +195,7 @@ function netArticle(a) {
       (isOpening?openingAnswers():'<div class="net-reply-head"><h3>全部回复 <small>'+count+'</small></h3>'+netButton('author','',netTab().authorOnly?'查看全部回复':'只看楼主','aria-pressed="'+netTab().authorOnly+'"')+'</div>'+
       floors)+'</section>'+relatedRail(site,a)+'</div>';
   }else{
-    const notices=a.id===CLIPPING&&!state.openingReply&&!state.introSeen;
+    const notices=a.id===CLIPPING&&returningToPost();
     const section=site==='paper'?'历史报刊 · '+a.section:site==='office'?'馆藏公开目录':a.section;
     content='<div class="site-columns"><article class="official-article"><header><small>'+escapeHTML(section)+'</small><h1>'+escapeHTML(a.title)+'</h1>'+
       '<div class="net-byline"><time>'+escapeHTML(a.date)+'</time><span>'+escapeHTML(a.by)+'</span>'+(a.issue?netLink('issue:'+a.date,'查看同日版面'):'')+'</div></header>'+
@@ -199,7 +203,7 @@ function netArticle(a) {
       (notices?'<div class="back-to-post"><span>来自潮汐巷 · 阿禾的求证帖</span>'+netButton('openingBack','','回帖子答复楼主　→','class="forum-primary"')+'</div>':'')+
       '</article>'+relatedRail(site,a)+'</div>';
   }
-  const jump=a.id===CLIPPING&&openingPending()?'<div class="from-forum"><span>'+icon('back')+' 来自潮汐巷的附件</span>'+netButton('openingBack','','返回回帖')+'</div>':'';
+  const jump=a.id===CLIPPING&&returningToPost()?'<div class="from-forum"><span>'+icon('back')+' 来自潮汐巷的附件</span>'+netButton('openingBack','','返回回帖')+'</div>':'';
   return '<div class="net-website net-'+site+'">'+siteHeader(site,a.section)+'<main class="net-sitebody net-document">'+trail(site,a)+jump+content+'</main>'+siteFoot(site)+'</div>';
 }
 
